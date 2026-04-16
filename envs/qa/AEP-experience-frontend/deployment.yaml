@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: aep-experience-frontend
-          image: 172.30.44.245:9090/aep-dev/aep-experience-frontend:v1.0.10
+          image: 172.30.44.245:9090/aep-qa/aep-experience-frontend:v1.0.10
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 80
