@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aep-experience-frontend
+  namespace: aep-ps
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aep-experience-frontend
+  template:
+    metadata:
+      labels:
+        app: aep-experience-frontend
+    spec:
+      imagePullSecrets:
+        - name: harbor-registry
+      containers:
+        - name: aep-experience-frontend
+          image: 172.30.44.245:9090/aep-dev/aep-experience-frontend:v1.0.18
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+          args:
+            - nginx
+            - -g
+            - daemon off;
+          envFrom:
+            - configMapRef:
+                name: aep-experience-frontend-config

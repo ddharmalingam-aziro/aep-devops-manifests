@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aep-aiml-frequent-service
+  namespace: aiml-dev
+data:
+  PRODUCTS_PATH: "/app/data/products.minimal.json"
+  BASKETS_PATH: "/app/config/fbt_baskets.generated.json"
+  ENABLE_LLM_RERANK: "false"
+  CANDIDATE_POOL: "250"

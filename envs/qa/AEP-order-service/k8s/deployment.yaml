@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aep-order-service
+  namespace: aep-qa
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aep-order-service
+  template:
+    metadata:
+      labels:
+        app: aep-order-service
+    spec:
+      imagePullSecrets:
+        - name: harbor-registry
+      containers:
+        - name: aep-order-service
+          image: 172.30.44.245:9090/aep-qa/aep-order-service:v1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - secretRef:
+                name: aep-order-service-secret
+          env:
+            - name: SERVER_SERVLET_CONTEXT_PATH
+              value: "/order-service"
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "300m"
+              memory: "512Mi"
+          readinessProbe:
+            httpGet:
+              path: /order-service/actuator/health/readiness
+              port: 8080
+            initialDelaySeconds: 60
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /order-service/actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 90
+            periodSeconds: 20
+            timeoutSeconds: 2
+            failureThreshold: 3
+          startupProbe:
+            httpGet:
+              path: /order-service/actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 40

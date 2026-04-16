@@ -1,0 +1,83 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aep-integration-service
+  namespace: aep-ps
+  labels:
+    app: aep-integration-service
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  minReadySeconds: 10
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: aep-integration-service
+  template:
+    metadata:
+      labels:
+        app: aep-integration-service
+    spec:
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      imagePullSecrets:
+        - name: harbor-registry
+      containers:
+        - name: aep-integration-service
+          image: 172.30.44.245:9090/aep-dev/aep-integration-bridge:1.0.44
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8085
+              name: http
+          # Inject ALL secret values at once
+          envFrom:
+            - secretRef:
+                name: aep-integration-bridge-secret
+          # Non-secret envs
+          env:
+            - name: CONTEXT_PATH
+              value: "/integrate"
+            - name: SERVER_FORWARD_HEADERS_STRATEGY
+              value: "framework"
+            - name: SPRING_PROFILES_ACTIVE
+              value: "dev"
+
+          readinessProbe:
+            httpGet:
+              path: "/integrate/actuator/health/readiness"
+              port: 8085
+            initialDelaySeconds: 40
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+
+          livenessProbe:
+            httpGet:
+              path: "/integrate/actuator/health/liveness"
+              port: 8085
+            initialDelaySeconds: 60
+            periodSeconds: 20
+            timeoutSeconds: 2
+            failureThreshold: 3
+
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "512Mi"
+            limits:
+              cpu: "400m"
+              memory: "1024Mi"
+
+      volumes:
+        - name: tmp
+          emptyDir: {}

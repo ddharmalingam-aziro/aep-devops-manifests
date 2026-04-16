@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aep-notification-config
+  namespace: aep-ps
+data:
+  SPRING_PROFILES_ACTIVE: "dev"
+  MAIL_PROVIDER: "smtp"

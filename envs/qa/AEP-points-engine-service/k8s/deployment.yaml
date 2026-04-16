@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aep-points-engine-service
+  namespace: aep-qa
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aep-points-engine-service
+  template:
+    metadata:
+      labels:
+        app: aep-points-engine-service
+    spec:
+      imagePullSecrets:
+        - name: harbor-registry
+      containers:
+        - name: aep-points-engine-service
+          image: 172.30.44.245:9090/aep-qa/aep-points-engine:v1.0.0
+          ports:
+            - containerPort: 8086
+
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: "qa"
+
+            - name: LOG_LEVEL
+              value: "INFO"
+
+            - name: SPRING_DATASOURCE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: aep-points-engine-secret
+                  key: SPRING_DATASOURCE_URL
+
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: aep-points-engine-secret
+                  key: SPRING_DATASOURCE_USERNAME
+
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: aep-points-engine-secret
+                  key: SPRING_DATASOURCE_PASSWORD
+
+          readinessProbe:
+            httpGet:
+              path: /points-engine/actuator/health/readiness
+              port: 8086
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+
+          livenessProbe:
+            httpGet:
+              path: /points-engine/actuator/health/liveness
+              port: 8086
+            initialDelaySeconds: 20
+            periodSeconds: 20
+            timeoutSeconds: 2
+            failureThreshold: 3

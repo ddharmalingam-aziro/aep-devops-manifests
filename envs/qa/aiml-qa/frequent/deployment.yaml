@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aep-aiml-frequent-service
+  namespace: aiml-qa
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aep-aiml-frequent-service
+  template:
+    metadata:
+      labels:
+        app: aep-aiml-frequent-service
+    spec:
+      containers:
+        - name: aep-aiml-frequent-service
+          image: 172.30.44.245:9090/aep-qa/aiml-service/api/v2/frequent-reco-service:v2.0.3
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8082
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          envFrom:
+            - configMapRef:
+                name: aep-aiml-frequent-service
+            - secretRef:
+                name: aep-aiml-frequent-service-secret

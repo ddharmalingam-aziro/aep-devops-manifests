@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aep-product-service
+  namespace: aep-ps
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aep-product-service
+  template:
+    metadata:
+      labels:
+        app: aep-product-service
+    spec:
+      containers:
+        - name: aep-product-service
+          image: 172.30.44.245:9090/aep-dev/aep-product-service:2.0.6
+          ports:
+            - containerPort: 8080
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "200m"
+              memory: "512Mi"
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: "dev"
+            - name: MONGO_URI
+              valueFrom:
+                secretKeyRef:
+                  name: product-service-secret
+                  key: MONGO_URI
+          readinessProbe:
+            httpGet:
+              path: /product-service/health/readiness
+              port: 8080
+            initialDelaySeconds: 0
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /product-service/health/liveness
+              port: 8080
+            initialDelaySeconds: 0
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          startupProbe:
+            httpGet:
+              path: /product-service/health/liveness
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 40

@@ -1,0 +1,9 @@
+environments:
+  dev:
+    branch: dev
+    namespace: aep-ps
+    apply_root: envs/dev
+  qa:
+    branch: qa
+    namespace: aep-qa
+    apply_root: envs/qa

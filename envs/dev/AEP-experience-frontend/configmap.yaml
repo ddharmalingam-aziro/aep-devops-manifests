@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aep-experience-frontend-config
+  namespace: aep-ps
+data:
+  # Operational target only. The current SPA reads VITE_API_BASE_URL at build time,
+  # so a frontend image rebuild is still required for cutover.
+  GATEWAY_HOST: "https://dev-aep.aziro.net/integrate"
+  IMAGE_SERVER_HOST: "http://172.30.44.245:8848"
+  VITE_API_BASE_URL: "https://dev-aep.aziro.net"
+  VITE_APP_TITLE: "AZIRO Engagement Platform"
+  VITE_ENABLE_DEVTOOLS: "false"
+  VITE_API_TIMEOUT: "30000"
+  IS_DEV: "false"

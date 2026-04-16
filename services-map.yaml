@@ -1,0 +1,126 @@
+services:
+  aep-dev/aep-cart-service:
+    environment: dev
+    namespace: aep-ps
+    deployment: aep-cart-service
+    manifest: envs/dev/AEP-cart-service/deployment.yaml
+  aep-dev/aep-checkout-api:
+    environment: dev
+    namespace: aep-ps
+    deployment: aep-checkout-service
+    manifest: envs/dev/AEP-checkout-service/k8s/deployment.yaml
+  aep-dev/aep-delivery-service:
+    environment: dev
+    namespace: aep-ps
+    deployment: aep-delivery-service
+    manifest: envs/dev/AEP-delivery-service/k8s/deployment.yaml
+  aep-dev/aep-experience-frontend:
+    environment: dev
+    namespace: aep-ps
+    deployment: aep-experience-frontend
+    manifest: envs/dev/AEP-experience-frontend/deployment.yaml
+  aep-dev/aep-integration-bridge:
+    environment: dev
+    namespace: aep-ps
+    deployment: aep-integration-service
+    manifest: envs/dev/AEP-integration-service/k8s/deployment.yaml
+  aep-dev/aep-notification-service:
+    environment: dev
+    namespace: aep-ps
+    deployment: aep-notification-service
+    manifest: envs/dev/AEP-notification-service/k8s/deployment.yaml
+  aep-dev/aep-order-service:
+    environment: dev
+    namespace: aep-ps
+    deployment: aep-order-service
+    manifest: envs/dev/AEP-order-service/k8s/deployment.yaml
+  aep-dev/aep-points-engine:
+    environment: dev
+    namespace: aep-ps
+    deployment: aep-points-engine-service
+    manifest: envs/dev/AEP-points-engine-service/k8s/deployment.yaml
+  aep-dev/aep-product-service:
+    environment: dev
+    namespace: aep-ps
+    deployment: aep-product-service
+    manifest: envs/dev/AEP-product-service/deployment.yaml
+  aep-dev/aep-review-order-service:
+    environment: dev
+    namespace: aep-ps
+    deployment: aep-review-order-service
+    manifest: envs/dev/AEP-review-order-service/k8s/deployment.yaml
+  aep-dev/aep-search-service:
+    environment: dev
+    namespace: aep-ps
+    deployment: aep-search-service
+    manifest: envs/dev/AEP-search-service/k8s/search-service.yaml
+  aep-dev/aep-summary-service:
+    environment: dev
+    namespace: aep-ps
+    deployment: aep-summary-service
+    manifest: envs/dev/AEP-summary-service/k8s/deployment.yaml
+  aep-dev/aep-user-service:
+    environment: dev
+    namespace: aep-ps
+    deployment: aep-user-service
+    manifest: envs/dev/AEP-user-service/k8s/deployment.yaml
+  aep-dev/aiml-service/api/v2/frequent-reco-service:
+    environment: dev
+    namespace: aiml-dev
+    deployment: aep-aiml-frequent-service
+    manifest: envs/dev/aiml-dev/frequent/deployment.yaml
+  aep-dev/aiml-similar-products-service:
+    environment: dev
+    namespace: aiml-dev
+    deployment: aep-aiml-similar-products-api
+    manifest: envs/dev/aiml-dev/similar/deployment.yaml
+  aep-qa/aep-cart-service:
+    environment: qa
+    namespace: aep-qa
+    deployment: aep-cart-service
+    manifest: envs/qa/AEP-cart-service/deployment.yaml
+  aep-dev/aep-experience-frontend:
+    environment: qa
+    namespace: aep-qa
+    deployment: aep-experience-frontend
+    manifest: envs/qa/AEP-experience-frontend/deployment.yaml
+  aep-qa/aep-notification-service:
+    environment: qa
+    namespace: aep-qa
+    deployment: aep-notification-service
+    manifest: envs/qa/AEP-notification-service/k8s/deployment.yaml
+  aep-qa/aep-order-service:
+    environment: qa
+    namespace: aep-qa
+    deployment: aep-order-service
+    manifest: envs/qa/AEP-order-service/k8s/deployment.yaml
+  aep-qa/aep-points-engine:
+    environment: qa
+    namespace: aep-qa
+    deployment: aep-points-engine-service
+    manifest: envs/qa/AEP-points-engine-service/k8s/deployment.yaml
+  aep-qa/aep-product-service:
+    environment: qa
+    namespace: aep-qa
+    deployment: aep-product-service
+    manifest: envs/qa/AEP-product-service/deployment-qa.yaml
+  aep-qa/aep-review-order-service:
+    environment: qa
+    namespace: aep-qa
+    deployment: aep-review-order-service
+    manifest: envs/qa/AEP-review-order-service/k8s/deployment.yaml
+  aep-qa/aep-user-service:
+    environment: qa
+    namespace: aep-qa
+    deployment: aep-user-service
+    manifest: envs/qa/AEP-user-service/k8s/deployment.yaml
+  aep-qa/aiml-service/api/v2/frequent-reco-service:
+    environment: qa
+    namespace: aiml-qa
+    deployment: aep-aiml-frequent-service
+    manifest: envs/qa/aiml-qa/frequent/deployment.yaml
+  aep-qa/aiml-similar-products-service:
+    environment: qa
+    namespace: aiml-qa
+    deployment: aep-aiml-similar-products-api
+    manifest: envs/qa/aiml-qa/similar/deployment.yaml

@@ -1,0 +1,72 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aep-checkout-service
+  namespace: aep-ps
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aep-checkout-service
+  template:
+    metadata:
+      labels:
+        app: aep-checkout-service
+    spec:
+      imagePullSecrets:
+        - name: harbor-registry
+      containers:
+        - name: aep-checkout-service
+          image: 172.30.44.245:9090/aep-dev/aep-checkout-api:4.2.2
+
+          ports:
+            - containerPort: 8090
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "300m"
+              memory: "512Mi"   # Increased for stability
+
+          envFrom:
+            - secretRef:
+                name: checkout-postgres-secret
+
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: "dev"
+            - name: DELIVERY_SERVICE_URL
+              value: "http://aep-delivery-service:8091/delivery-service"
+            - name: REVIEW_ORDER_SERVICE_URL
+              value: "http://aep-review-order-service:8094/review-order-service"
+
+          #Startup probe (prevents early killing)
+          startupProbe:
+            httpGet:
+              path: /checkout-api/actuator/health
+              port: 8090
+            failureThreshold: 40   # 40 * 5 = 200 sec
+            periodSeconds: 5
+            timeoutSeconds: 5
+
+          #Readiness probe (traffic control)
+          readinessProbe:
+            httpGet:
+              path: /checkout-api/actuator/health/readiness
+              port: 8090
+            initialDelaySeconds: 0
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+
+          # Liveness probe (after startup)
+          livenessProbe:
+            httpGet:
+              path: /checkout-api/actuator/health/liveness
+              port: 8090
+            initialDelaySeconds: 0
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3

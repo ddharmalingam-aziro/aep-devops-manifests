@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aep-review-order-service
+  namespace: aep-qa
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aep-review-order-service
+  template:
+    metadata:
+      labels:
+        app: aep-review-order-service
+    spec:
+      imagePullSecrets:
+        - name: harbor-registry
+      containers:
+        - name: aep-review-order-service
+          image: 172.30.44.245:9090/aep-qa/aep-review-order-service:1.0.3
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8094
+              #envFrom:
+              #- secretRef:
+              # name: aep-review-order-service-secret
+          env:
+            - name: SERVER_SERVLET_CONTEXT_PATH
+              value: "/review-order-service"
+            - name: SPRING_PROFILES_ACTIVE
+              value: "qa"
+            - name: CART_SERVICE_URL
+              value: "http://172.30.62.23:30001/cart-service"
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          readinessProbe:
+            httpGet:
+              path: /review-order-service/actuator/health/readiness
+              port: 8094
+            initialDelaySeconds: 60
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /review-order-service/actuator/health/liveness
+              port: 8094
+            initialDelaySeconds: 90
+            periodSeconds: 20
+            timeoutSeconds: 2
+            failureThreshold: 3

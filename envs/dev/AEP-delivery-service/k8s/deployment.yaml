@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aep-delivery-service
+  namespace: aep-ps
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aep-delivery-service
+  template:
+    metadata:
+      labels:
+        app: aep-delivery-service
+    spec:
+      containers:
+        - name: aep-delivery-service
+          image: 172.30.44.245:9090/aep-dev/aep-delivery-service:v6.0.0
+          
+          ports:
+            - containerPort: 8091
+
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"   # Increased for Java + Spring Boot
+
+          envFrom:
+            - secretRef:
+                name: delivery-postgres-secret
+
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: "dev"
+
+          # ✅ Startup probe (MOST IMPORTANT FIX)
+          startupProbe:
+            httpGet:
+              path: /delivery-service/api/delivery/health
+              port: 8091
+            failureThreshold: 40   # 40 * 5 = 200 seconds
+            periodSeconds: 5
+            timeoutSeconds: 5
+
+          # ✅ Readiness probe (traffic control)
+          readinessProbe:
+            httpGet:
+              path: /delivery-service/api/delivery/health
+              port: 8091
+            initialDelaySeconds: 0
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+
+          # ✅ Liveness probe (only after startup completes)
+          livenessProbe:
+            httpGet:
+              path: /delivery-service/api/delivery/health
+              port: 8091
+            initialDelaySeconds: 0
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3

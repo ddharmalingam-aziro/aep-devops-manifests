@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aep-product-service
+  namespace: aep-qa
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aep-product-service
+  template:
+    metadata:
+      labels:
+        app: aep-product-service
+    spec:
+      containers:
+        - name: aep-product-service
+          image: 172.30.44.245:9090/aep-qa/aep-product-service:v2.0.0
+          ports:
+            - containerPort: 8080
+          env:
+            - name: MONGO_URI_QA
+              valueFrom:
+                secretKeyRef:
+                  name: mongodb-secret
+                  key: MONGO_URI_QA
+          readinessProbe:
+            httpGet:
+              path: /product-service/health/readiness
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /product-service/health/liveness
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            timeoutSeconds: 2
+            failureThreshold: 3
+ 
+ 

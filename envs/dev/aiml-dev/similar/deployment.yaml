@@ -1,0 +1,69 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aep-aiml-similar-products-config
+  namespace: aiml-dev
+data:
+  SOLR_URL: "http://172.30.44.246:8983/solr"
+  SOLR_COLLECTION: "products"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aep-aiml-similar-products-api
+  namespace: aiml-dev
+  labels:
+    app: aep-aiml-similar-products-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aep-aiml-similar-products-api
+  template:
+    metadata:
+      labels:
+        app: aep-aiml-similar-products-api
+    spec:
+      containers:
+        - name: aep-aiml-similar-products-api
+          image: 172.30.44.245:9090/aep-dev/aiml-similar-products-service:v1.0.3
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8000
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          env:
+            - name: GROQ_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: aep-aiml-similar-products-secret
+                  key: GROQ_API_KEY
+
+            - name: SOLR_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: aep-aiml-similar-products-config
+                  key: SOLR_URL
+
+            - name: SOLR_COLLECTION
+              valueFrom:
+                configMapKeyRef:
+                  name: aep-aiml-similar-products-config
+                  key: SOLR_COLLECTION
+
+            - name: SOLR_USER
+              valueFrom:
+                secretKeyRef:
+                  name: aep-aiml-similar-products-secret
+                  key: SOLR_USER
+
+            - name: SOLR_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: aep-aiml-similar-products-secret
+                  key: SOLR_PASSWORD

@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: aep-integration-service
+  namespace: aep-ps
+spec:
+  selector:
+    app: aep-integration-service
+  ports:
+    - name: http
+      port: 8085
+      targetPort: http
+      nodePort: 30086
+  type: NodePort

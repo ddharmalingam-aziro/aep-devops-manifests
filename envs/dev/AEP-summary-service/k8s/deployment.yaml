@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aep-summary-service
+  namespace: aep-ps
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aep-summary-service
+  template:
+    metadata:
+      labels:
+        app: aep-summary-service
+    spec:
+      imagePullSecrets:
+        - name: harbor-registry
+      containers:
+        - name: aep-summary-service
+          image: 172.30.44.245:9090/aep-dev/aep-summary-service:1.0.15
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8092
+          envFrom:
+            - secretRef:
+                name: aep-summary-service-secret
+          env:
+            - name: SERVER_SERVLET_CONTEXT_PATH
+              value: "/summary-service"
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          readinessProbe:
+            httpGet:
+              path: /summary-service/actuator/health/readiness
+              port: 8092
+            initialDelaySeconds: 60
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /summary-service/actuator/health/liveness
+              port: 8092
+            initialDelaySeconds: 90
+            periodSeconds: 20
+            timeoutSeconds: 2
+            failureThreshold: 3

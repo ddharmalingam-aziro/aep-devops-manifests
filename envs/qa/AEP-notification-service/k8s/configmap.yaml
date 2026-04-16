@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aep-notification-config
+  namespace: aep-qa
+data:
+  SPRING_PROFILES_ACTIVE: "qa"
+  MAIL_PROVIDER: "smtp"
+  SMTP_HOST: "smtp.gmail.com"
+  SMTP_PORT: "587"

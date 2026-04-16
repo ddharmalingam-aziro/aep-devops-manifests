@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: aep-aiml-similar-products-api
+  namespace: aiml-dev
+  labels:
+    app: aep-aiml-similar-products-api
+spec:
+  type: NodePort
+  selector:
+    app: aep-aiml-similar-products-api
+  ports:
+    - protocol: TCP
+      port: 8000
+      targetPort: 8000
+      nodePort: 30080

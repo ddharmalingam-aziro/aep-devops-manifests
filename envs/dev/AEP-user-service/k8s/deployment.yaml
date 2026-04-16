@@ -1,0 +1,87 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aep-user-service
+  namespace: aep-ps
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aep-user-service
+  template:
+    metadata:
+      labels:
+        app: aep-user-service
+    spec:
+      containers:
+        - name: aep-user-service
+          image: 172.30.44.245:9090/aep-dev/aep-user-service:v1.0.33
+          ports:
+            - containerPort: 8092
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          env:
+            - name: SERVER_SERVLET_CONTEXT_PATH
+              value: "/user-service"
+            - name: SPRING_PROFILES_ACTIVE
+              value: dev
+            - name: LOG_LEVEL
+              value: "DEBUG"
+            - name: SPRING_DATASOURCE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: aep-user-service-secrets
+                  key: SPRING_DATASOURCE_URL
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: aep-user-service-secrets
+                  key: SPRING_DATASOURCE_USERNAME
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: aep-user-service-secrets
+                  key: SPRING_DATASOURCE_PASSWORD
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: aep-user-service-secrets
+                  key: JWT_SECRET
+            - name: MAIL_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: aep-user-service-secrets
+                  key: MAIL_USERNAME
+            - name: MAIL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: aep-user-service-secrets
+                  key: MAIL_PASSWORD
+            - name: TENANT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: aep-user-service-secrets
+                  key: TENANT_ID
+          readinessProbe:
+            httpGet:
+              path: /user-service/actuator/health/readiness
+              port: 8092
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /user-service/actuator/health/liveness
+              port: 8092
+            initialDelaySeconds: 20
+            periodSeconds: 20
+            timeoutSeconds: 2
+            failureThreshold: 3
+
+ 
